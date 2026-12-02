@@ -91,7 +91,7 @@ export default async function HowItWorksPage() {
         <h2 className="text-xl font-semibold tracking-tight">4. Watch your progress build</h2>
         <p className="text-muted-foreground">
           Your dashboard tracks your score trend over time and highlights your weakest subjects, so your next study
-          session has a clear target instead of a guess. Consistent practice earns points, streaks, and badges along
+          session has a clear target instead of a guess. Consistent practice earns points and levels along
           the way — small, visible proof that the work is paying off.
         </p>
       </section>

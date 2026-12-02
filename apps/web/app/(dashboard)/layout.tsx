@@ -23,7 +23,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/student/courses", label: "Courses" },
     { href: "/results", label: "Results" },
     { href: "/exam-guide", label: "Exam guide" },
-    { href: "/student/leaderboard", label: "Leaderboard" },
     { href: "/student/billing", label: "Billing" },
   ];
   const staffNav =

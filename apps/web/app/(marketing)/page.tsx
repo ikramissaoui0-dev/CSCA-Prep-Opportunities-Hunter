@@ -42,7 +42,7 @@ const FEATURES = [
   {
     icon: Trophy,
     title: "Built to keep you motivated",
-    description: "Points, streaks, and badges turn consistent practice into visible progress.",
+    description: "Points and levels turn consistent practice into visible progress.",
   },
 ];
 

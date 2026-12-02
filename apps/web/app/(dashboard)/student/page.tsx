@@ -34,7 +34,7 @@ export default async function StudentDashboardPage() {
       <WelcomeHeader fullName={data.profile.fullName} />
       <ProfileCard fullName={data.profile.fullName} avatarUrl={data.profile.avatarUrl} email={user.email} role={user.role} />
       <StatCards completedTests={data.stats.completedTests} averageScore={data.stats.averageScore} />
-      <PointsCard totalPoints={gamification.totalPoints} rank={gamification.rank} level={gamification.level} />
+      <PointsCard totalPoints={gamification.totalPoints} level={gamification.level} />
       {hasAdvancedStats ? (
         <ProgressChart data={data.progressSeries} />
       ) : (
