@@ -81,18 +81,6 @@ export default async function MarketingLayout({ children }: { children: React.Re
               ))}
             </nav>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/15 pt-4">
-            <a href="tel:+212621521861" className="hover:text-brand-dark-foreground">
-              +212 6 21 52 18 61
-            </a>
-            <a href="tel:+212688051703" className="hover:text-brand-dark-foreground">
-              +212 6 88 05 17 03
-            </a>
-            <a href="mailto:contact@csca.opportunitieshunter.com" className="hover:text-brand-dark-foreground">
-              contact@csca.opportunitieshunter.com
-            </a>
-            <span>3rd floor, Imm Capital Office, 93 Boulevard Abdelmoumen, N° 74, Casablanca 20042</span>
-          </div>
         </div>
       </footer>
     </div>
