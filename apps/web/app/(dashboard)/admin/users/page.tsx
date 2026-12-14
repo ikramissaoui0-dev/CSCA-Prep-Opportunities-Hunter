@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth/session";
 import { listUsers } from "@/server/queries/admin-users";
+import { getStudentListStats } from "@/server/queries/admin-student-progress";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,8 @@ export default async function AdminUsersPage({
     page,
     pageSize: PAGE_SIZE,
   });
+
+  const stats = await getStudentListStats(user.id, user.role, rows.map((r) => r.id));
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -99,16 +102,26 @@ export default async function AdminUsersPage({
                     <th className="p-3 font-medium">Email</th>
                     <th className="p-3 font-medium">Phone</th>
                     <th className="p-3 font-medium">Joined</th>
+                    <th className="p-3 font-medium">Avg score</th>
+                    <th className="p-3 font-medium">Last activity</th>
                     <th className="p-3 font-medium">Role</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.id} className="border-b last:border-0">
-                      <td className="p-3 font-medium">{row.fullName ?? "—"}</td>
+                      <td className="p-3 font-medium">
+                        <Link href={`/admin/users/${row.id}`} className="underline-offset-2 hover:underline">
+                          {row.fullName ?? "—"}
+                        </Link>
+                      </td>
                       <td className="p-3 text-muted-foreground">{row.email ?? "—"}</td>
                       <td className="p-3 text-muted-foreground">{row.phone ?? "—"}</td>
                       <td className="p-3 text-muted-foreground">{row.createdAt.toLocaleDateString()}</td>
+                      <td className="p-3 tabular-nums">
+                        {stats.get(row.id)?.averagePercentage == null ? "—" : `${stats.get(row.id)!.averagePercentage!.toFixed(1)}%`}
+                      </td>
+                      <td className="p-3 text-muted-foreground">{stats.get(row.id)?.lastActivityAt?.toLocaleDateString() ?? "—"}</td>
                       <td className="p-3">
                         <RoleSelect userId={row.id} role={row.role} isSelf={row.id === user.id} />
                       </td>

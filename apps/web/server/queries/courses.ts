@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq, asc, count } from "drizzle-orm";
+import { eq, asc, count, and } from "drizzle-orm";
 import { courses, lessons, lessonProgress, courseProgressView, subjects, questionCategories } from "@csca/db";
 import type { UserRole } from "@csca/types";
 import { withRlsContext } from "@/lib/db";
@@ -123,13 +123,10 @@ export async function getCourseDetail(userId: string, role: UserRole, courseId: 
       .from(lessons)
       .leftJoin(questionCategories, eq(questionCategories.id, lessons.exerciseCategoryId))
       .leftJoin(subjects, eq(subjects.id, questionCategories.subjectId))
-      .leftJoin(lessonProgress, eq(lessonProgress.lessonId, lessons.id))
+      .leftJoin(lessonProgress, and(eq(lessonProgress.lessonId, lessons.id), eq(lessonProgress.userId, userId)))
       .where(eq(lessons.courseId, courseId))
       .orderBy(asc(lessons.position));
 
-    // lessonProgress is joined without a user_id filter above because
-    // RLS (lesson_progress_owner) already restricts it to this caller's
-    // own row — there is at most one match per lesson regardless.
     const lessonList: LessonWithProgress[] = lessonRows.map((l) => ({
       id: l.id,
       title: l.title,
