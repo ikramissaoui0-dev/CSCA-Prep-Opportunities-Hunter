@@ -24,7 +24,8 @@ export default async function LoginPage({
       )}
       {error === "auth_callback_failed" && (
         <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          That link has expired or was already used. Please sign in again.
+          That link didn&apos;t work: it has expired, was already used, or was opened in another browser. Use
+          &quot;Forgot password?&quot; to get a new one.
         </p>
       )}
       <LoginForm />

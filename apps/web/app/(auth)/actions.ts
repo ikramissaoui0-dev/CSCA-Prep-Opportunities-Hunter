@@ -1,11 +1,13 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { clientEnv } from "@/lib/env";
 import { AppError, actionFailure, type ActionResult } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { ROLE_HOME_ROUTE, type UserRole } from "@/lib/auth/roles";
+import { EMAIL_LINK_COOKIE, deserializeEmailLink } from "@/lib/auth/email-link";
 import { checkRateLimit, getRequestIp } from "@/lib/rate-limit";
 import {
   signUpSchema,
@@ -83,6 +85,16 @@ export async function signIn(input: SignInInput): Promise<ActionResult<null>> {
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     logger.info({ email: parsed.data.email }, "sign_in_failed");
+    // Supabase only reports this once the password has checked out, so it
+    // doesn't reveal which emails have an account.
+    if (error.code === "email_not_confirmed") {
+      return actionFailure(
+        new AppError(
+          "UNAUTHENTICATED",
+          'Your email isn\'t confirmed yet. Open the link we emailed you, or use "Forgot password?" to get a new one.',
+        ),
+      );
+    }
     return actionFailure(new AppError("UNAUTHENTICATED", "Invalid email or password"));
   }
 
@@ -91,6 +103,31 @@ export async function signIn(input: SignInInput): Promise<ActionResult<null>> {
 
   // Deliberately outside any try/catch: redirect() throws a control-flow
   // signal internally (NEXT_REDIRECT) that a catch block would swallow.
+  redirect(ROLE_HOME_ROUTE[role]);
+}
+
+/** The "Continue" button reached from a confirmation or password reset email. */
+export async function confirmEmailLink(): Promise<never> {
+  const cookieStore = await cookies();
+  const link = deserializeEmailLink(cookieStore.get(EMAIL_LINK_COOKIE)?.value);
+  if (!link) {
+    redirect("/login?error=auth_callback_failed");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ type: link.type, token_hash: link.tokenHash });
+  cookieStore.delete({ name: EMAIL_LINK_COOKIE, path: "/auth/confirm" });
+  if (error) {
+    logger.warn({ err: error.message, type: link.type }, "email_link_verification_failed");
+    redirect("/login?error=auth_callback_failed");
+  }
+
+  if (link.type === "recovery") {
+    redirect("/reset-password");
+  }
+
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const role = (claimsData?.claims.user_role as UserRole | undefined) ?? "student";
   redirect(ROLE_HOME_ROUTE[role]);
 }
 
